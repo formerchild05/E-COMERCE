@@ -1,0 +1,192 @@
+name: ${COMPOSE_PROJECT_NAME:-ecom-prod}
+
+x-app-volumes: &app-volumes
+  - ../..:/var/www/html
+  - sockdata:/sock
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - frontend
+
+  app:
+    image: markoshust/magento-nginx:1.24-0
+    restart: unless-stopped
+    volumes: *app-volumes
+    depends_on:
+      phpfpm:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://127.0.0.1:8000/health_check.php || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - frontend
+      - backend
+
+  phpfpm:
+    image: markoshust/magento-php:8.3-fpm-4
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MAGE_MODE: production
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - ../..:/var/www/html
+      - sockdata:/sock
+      - composer_data:/var/www/.composer
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - frontend
+      - backend
+
+  cron:
+    image: markoshust/magento-php:8.3-fpm-4
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "-lc"]
+    command: >
+      while true; do
+        php /var/www/html/bin/magento cron:run --group=default || true;
+        php /var/www/html/bin/magento cron:run --group=index || true;
+        sleep 60;
+      done
+    env_file:
+      - .env
+    environment:
+      MAGE_MODE: production
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - ../..:/var/www/html
+      - composer_data:/var/www/.composer
+    depends_on:
+      phpfpm:
+        condition: service_started
+    networks:
+      - frontend
+      - backend
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command:
+      - --max_allowed_packet=64M
+      - --optimizer_use_condition_selectivity=1
+      - --optimizer_switch=rowid_filter=off
+      - --log_bin_trust_function_creators=1
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mariadb-admin ping -h 127.0.0.1 -u root -p"$${MYSQL_ROOT_PASSWORD}" --silent
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+      - backend
+
+  redis:
+    image: valkey/valkey:8.1-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - backend
+
+  opensearch:
+    image: markoshust/magento-opensearch:2.12-0
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: ${OPENSEARCH_JAVA_OPTS:--Xms1g -Xmx1g}
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://127.0.0.1:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 8s
+      retries: 20
+      start_period: 45s
+    networks:
+      - backend
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 8s
+      retries: 20
+      start_period: 30s
+    networks:
+      - backend
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:
+  composer_data:
+  db_data:
+  redis_data:
+  opensearch_data:
+  rabbitmq_data:
+  sockdata:

@@ -18,3 +18,15 @@ var/log/*
 pub/media/theme/preview
 var/view_preprocessed/
 pub/static/frontend/**/vi_VN/
+
+# Docker environment files contain local or production secrets.
+/docker/local/env/*.env
+!/docker/local/env/*.env.example
+/deploy/gcp/.env
+
+# Deployment artifacts must be transferred separately, not committed.
+/deploy/backups/*
+!/deploy/backups/.gitkeep
+/deploy/*.sql
+/deploy/*.sql.gz
+/deploy/*.tar.gz
