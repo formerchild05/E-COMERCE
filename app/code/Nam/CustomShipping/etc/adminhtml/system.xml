@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="carriers">
+            <group id="nam_shipping" translate="label" type="text" sortOrder="15"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Giao hàng tùy chỉnh</label>
+                <field id="active" translate="label" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Bật phương thức vận chuyển</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Tiêu đề</label>
+                </field>
+                <field id="express_price" translate="label" type="text" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Phí giao hàng nhanh</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="urgent_price" translate="label" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Phí giao hàng hỏa tốc</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="standard_price" translate="label" type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Phí giao hàng bình thường</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="60"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Thứ tự hiển thị</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="sallowspecific" translate="label" type="select" sortOrder="70"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Quốc gia áp dụng</label>
+                    <frontend_class>shipping-applicable-country</frontend_class>
+                    <source_model>Magento\Shipping\Model\Config\Source\Allspecificcountries</source_model>
+                </field>
+                <field id="specificcountry" translate="label" type="multiselect" sortOrder="80"
+                       showInDefault="1" showInWebsite="1">
+                    <label>Chỉ áp dụng cho các quốc gia</label>
+                    <source_model>Magento\Directory\Model\Config\Source\Country</source_model>
+                    <can_be_empty>1</can_be_empty>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

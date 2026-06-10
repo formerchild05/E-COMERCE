@@ -23,8 +23,7 @@
         "community-engineering/language-vi_vn": "^0.0.10",
         "magento/composer-dependency-version-audit-plugin": "~0.1",
         "magento/composer-root-update-plugin": "^2.0.4",
-        "magento/product-community-edition": "2.4.8-p3",
-        "swissup/breeze-evolution": "2.5.3"
+        "magento/product-community-edition": "2.4.8-p3"
     },
     "autoload": {
         "exclude-from-classmap": [

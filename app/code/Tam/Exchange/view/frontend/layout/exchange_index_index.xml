@@ -1,10 +1,13 @@
 <?xml version="1.0"?>
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      layout="1column"
       xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <head>
-        <title>Exchange Rates</title>
+        <title>Tỷ giá ngoại tệ</title>
+        <css src="Tam_Exchange::css/style.css"/>
     </head>
     <body>
+        <referenceBlock name="page.main.title" remove="true"/>
         <referenceContainer name="content">
             <block class="Tam\Exchange\Block\Exchange"
                    name="exchange.block"

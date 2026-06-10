@@ -4,42 +4,220 @@ $data = $block->getExchangeData();
 $rates = $data['rates'] ?? [];
 $dateTime = $data['date_time'] ?? '';
 ?>
-<link rel="stylesheet" type="text/css" href="<?= $block->getViewFileUrl('Tam_Exchange::css/style.css') ?>" />
 <div class="exchange-widget">
-    <div class="exchange-widget__header">
-        <h2 class="exchange-widget__title">Tỷ giá</h2>
-        <?php if ($dateTime) : ?>
-            <p class="exchange-widget__subtitle">Cập nhật: <?= $block->escapeHtml($dateTime) ?></p>
-        <?php endif; ?>
-        <p class="exchange-widget__source">Nguồn: Vietcombank</p>
-    </div>
+    <section class="exchange-widget__hero">
+        <span class="exchange-widget__decoration exchange-widget__decoration--one" aria-hidden="true"></span>
+        <span class="exchange-widget__decoration exchange-widget__decoration--two" aria-hidden="true"></span>
+
+        <div class="exchange-widget__hero-content">
+            <div class="exchange-widget__heading">
+                <span class="exchange-widget__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M4 7.5h16M7 4v3.5M17 4v3.5M6.5 11h3v3h-3zM10.5 11h3v3h-3zM14.5 11h3v3h-3zM6.5 15h3v3h-3zM10.5 15h3v3h-3z"/>
+                    </svg>
+                </span>
+                <div>
+                    <p class="exchange-widget__eyebrow">Góc tiện ích văn phòng</p>
+                    <h1 class="exchange-widget__title">Tỷ giá ngoại tệ hôm nay</h1>
+                    <p class="exchange-widget__description">
+                        Theo dõi nhanh tỷ giá mua, chuyển khoản và bán được cập nhật từ Vietcombank.
+                    </p>
+                </div>
+            </div>
+
+            <?php if ($dateTime) : ?>
+                <p class="exchange-widget__updated">
+                    <span class="exchange-widget__pulse" aria-hidden="true"></span>
+                    Cập nhật lúc <strong><?= $block->escapeHtml($dateTime) ?></strong>
+                </p>
+            <?php endif; ?>
+        </div>
+
+        <div class="exchange-widget__summary" aria-label="Thông tin bảng tỷ giá">
+            <div class="exchange-widget__summary-item">
+                <span>Số ngoại tệ</span>
+                <strong><?= $block->escapeHtml((string) count($rates)) ?></strong>
+            </div>
+            <div class="exchange-widget__summary-item">
+                <span>Đơn vị</span>
+                <strong>VNĐ</strong>
+            </div>
+            <div class="exchange-widget__summary-item">
+                <span>Nguồn</span>
+                <strong>VCB</strong>
+            </div>
+        </div>
+    </section>
 
     <?php if (!empty($rates)) : ?>
-        <div class="exchange-widget__table-wrap">
-            <table class="exchange-widget__table">
-                <thead>
-                    <tr>
-                        <th>Mã</th>
-                        <th>Tên tiền tệ</th>
-                        <th>Mua</th>
-                        <th>Chuyển khoản</th>
-                        <th>Bán</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($rates as $rate) : ?>
-                        <tr>
-                            <td><?= $block->escapeHtml($rate['currency_code']) ?></td>
-                            <td><?= $block->escapeHtml($rate['currency_name']) ?></td>
-                            <td><?= $block->escapeHtml($rate['buy']) ?></td>
-                            <td><?= $block->escapeHtml($rate['transfer']) ?></td>
-                            <td><?= $block->escapeHtml($rate['sell']) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+        <section class="exchange-widget__rates">
+            <div class="exchange-widget__rates-heading">
+                <div>
+                    <p class="exchange-widget__rates-kicker">Danh sách cập nhật</p>
+                    <h2>Bảng tỷ giá</h2>
+                </div>
+                <span class="exchange-widget__unit">Đơn vị: VNĐ</span>
+            </div>
+
+            <div class="exchange-widget__filters">
+                <label class="exchange-widget__search">
+                    <span class="exchange-widget__filter-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <circle cx="11" cy="11" r="6.5"/>
+                            <path d="m16 16 4 4"/>
+                        </svg>
+                    </span>
+                    <span class="exchange-widget__filter-label">Tìm ngoại tệ</span>
+                    <input
+                        type="search"
+                        class="exchange-widget__search-input"
+                        placeholder="Nhập mã hoặc tên ngoại tệ..."
+                        autocomplete="off"
+                    />
+                </label>
+
+                <label class="exchange-widget__sort">
+                    <span class="exchange-widget__filter-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M8 6h12M8 12h8M8 18h4M4 4v16m0 0-2.5-2.5M4 20l2.5-2.5"/>
+                        </svg>
+                    </span>
+                    <span class="exchange-widget__filter-label">Sắp xếp</span>
+                    <select class="exchange-widget__sort-select">
+                        <option value="default">Thứ tự mặc định</option>
+                        <option value="transfer-asc">Chuyển khoản thấp nhất</option>
+                        <option value="transfer-desc">Chuyển khoản cao nhất</option>
+                        <option value="name-asc">Tên ngoại tệ A-Z</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="exchange-widget__rate-list">
+                <?php foreach ($rates as $index => $rate) : ?>
+                    <article
+                        class="exchange-widget__rate-card"
+                        data-code="<?= $block->escapeHtmlAttr($rate['currency_code']) ?>"
+                        data-name="<?= $block->escapeHtmlAttr($rate['currency_name']) ?>"
+                        data-transfer="<?= $block->escapeHtmlAttr((string) $block->getRateValue($rate['transfer'])) ?>"
+                        data-index="<?= $block->escapeHtmlAttr((string) $index) ?>"
+                        <?= $index >= 6 ? 'hidden' : '' ?>
+                    >
+                        <div class="exchange-widget__currency">
+                            <span class="exchange-widget__code">
+                                <?= $block->escapeHtml($rate['currency_code']) ?>
+                            </span>
+                            <div>
+                                <p class="exchange-widget__currency-label">Mã tiền tệ</p>
+                                <h3><?= $block->escapeHtml($rate['currency_name']) ?></h3>
+                            </div>
+                        </div>
+
+                        <dl class="exchange-widget__prices">
+                            <div class="exchange-widget__price exchange-widget__price--buy">
+                                <dt>
+                                    <span class="exchange-widget__price-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" focusable="false">
+                                            <path d="M19 12H6m5-5-5 5 5 5"/>
+                                        </svg>
+                                    </span>
+                                    <span>
+                                        <small>Tiền mặt</small>
+                                        Mua vào
+                                    </span>
+                                </dt>
+                                <dd>
+                                    <span><?= $block->escapeHtml($block->formatRate($rate['buy'])) ?></span>
+                                    <?php if ($block->getRateValue($rate['buy']) !== PHP_FLOAT_MAX) : ?>
+                                        <small class="exchange-widget__dong" aria-label="đồng">₫</small>
+                                    <?php endif; ?>
+                                </dd>
+                            </div>
+
+                            <div class="exchange-widget__price exchange-widget__price--transfer">
+                                <dt>
+                                    <span class="exchange-widget__price-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" focusable="false">
+                                            <path d="m3 9 9-5 9 5M5 10h14M6 10v7m4-7v7m4-7v7m4-7v7M4 20h16M3 17h18"/>
+                                        </svg>
+                                    </span>
+                                    <span>
+                                        <small>Ngân hàng</small>
+                                        Chuyển khoản
+                                    </span>
+                                </dt>
+                                <dd>
+                                    <span><?= $block->escapeHtml($block->formatRate($rate['transfer'])) ?></span>
+                                    <?php if ($block->getRateValue($rate['transfer']) !== PHP_FLOAT_MAX) : ?>
+                                        <small class="exchange-widget__dong" aria-label="đồng">₫</small>
+                                    <?php endif; ?>
+                                </dd>
+                            </div>
+
+                            <div class="exchange-widget__price exchange-widget__price--sell">
+                                <dt>
+                                    <span class="exchange-widget__price-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" focusable="false">
+                                            <path d="M5 12h13m-5-5 5 5-5 5"/>
+                                        </svg>
+                                    </span>
+                                    <span>
+                                        <small>Ngoại tệ</small>
+                                        Bán ra
+                                    </span>
+                                </dt>
+                                <dd>
+                                    <span><?= $block->escapeHtml($block->formatRate($rate['sell'])) ?></span>
+                                    <?php if ($block->getRateValue($rate['sell']) !== PHP_FLOAT_MAX) : ?>
+                                        <small class="exchange-widget__dong" aria-label="đồng">₫</small>
+                                    <?php endif; ?>
+                                </dd>
+                            </div>
+                        </dl>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="exchange-widget__no-results" hidden>
+                <span class="exchange-widget__no-results-icon" aria-hidden="true">?</span>
+                <strong>Không tìm thấy ngoại tệ phù hợp</strong>
+                <span>Hãy thử tìm bằng mã tiền hoặc một tên khác.</span>
+            </div>
+
+            <nav class="exchange-widget__pagination" aria-label="Phân trang tỷ giá">
+                <button
+                    type="button"
+                    class="exchange-widget__page-nav exchange-widget__page-prev"
+                    aria-label="Trang trước"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"/>
+                    </svg>
+                </button>
+                <div class="exchange-widget__page-numbers"></div>
+                <button
+                    type="button"
+                    class="exchange-widget__page-nav exchange-widget__page-next"
+                    aria-label="Trang sau"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"/>
+                    </svg>
+                </button>
+                <span class="exchange-widget__page-info"></span>
+            </nav>
+        </section>
     <?php else : ?>
-        <p class="exchange-widget__empty">Không lấy được dữ liệu tỷ giá lúc này.</p>
+        <div class="exchange-widget__empty">
+            <strong>Chưa có dữ liệu tỷ giá</strong>
+            <span>Vui lòng quay lại sau ít phút.</span>
+        </div>
     <?php endif; ?>
 </div>
+
+<script type="text/x-magento-init">
+{
+    ".exchange-widget": {
+        "Tam_Exchange/js/rate-filter": {}
+    }
+}
+</script>

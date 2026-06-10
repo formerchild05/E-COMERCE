@@ -2,53 +2,156 @@
 /** @var \Tam\News\Block\News $block */
 $data = $block->getNewsData();
 $items = $data['items'] ?? [];
-$title = $data['title'] ?? 'Tin tức';
+$featured = array_shift($items);
 $pubDate = $data['pub_date'] ?? '';
 $error = $data['error'] ?? '';
 ?>
-<link rel="stylesheet" type="text/css" href="<?= $block->getViewFileUrl('Tam_News::css/style.css') ?>" />
-<div class="news-widget">
-    <div class="news-widget__header">
-        <h2 class="news-widget__title">Bản tin kinh doanh</h2>
-        <?php if ($pubDate) : ?>
-            <p class="news-widget__meta">Cập nhật feed: <?= $block->escapeHtml($pubDate) ?></p>
-        <?php endif; ?>
-        <p class="news-widget__meta">Nguồn: VnExpress - Kinh doanh</p>
-    </div>
+<link rel="stylesheet" type="text/css"
+      href="<?= $block->escapeUrl($block->getViewFileUrl('Tam_News::css/style.css')) ?>" />
+
+<section class="news-widget" aria-labelledby="news-title">
+    <header class="news-widget__header">
+        <div>
+            <p class="news-widget__eyebrow">Tin mới mỗi ngày</p>
+            <h1 class="news-widget__title" id="news-title">Bản tin kinh doanh</h1>
+            <p class="news-widget__intro">
+                Những chuyển động đáng chú ý về thị trường, doanh nghiệp và kinh tế.
+            </p>
+        </div>
+        <div class="news-widget__source">
+            <span class="news-widget__source-dot"></span>
+            <div>
+                <strong>VnExpress Kinh doanh</strong>
+                <?php if ($pubDate) : ?>
+                    <span><?= $block->escapeHtml($pubDate) ?></span>
+                <?php endif; ?>
+            </div>
+        </div>
+    </header>
 
     <?php if ($error) : ?>
-        <p class="news-widget__error"><?= $block->escapeHtml($error) ?></p>
+        <div class="news-widget__notice"><?= $block->escapeHtml($error) ?></div>
+    <?php endif; ?>
+
+    <?php if ($featured) : ?>
+        <article class="news-widget__featured">
+            <?php if (!empty($featured['image_url'])) : ?>
+                <a class="news-widget__featured-image"
+                   href="<?= $block->escapeUrl($featured['link']) ?>"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <img src="<?= $block->escapeUrl($featured['image_url']) ?>"
+                         alt="<?= $block->escapeHtmlAttr($featured['title']) ?>" />
+                </a>
+            <?php endif; ?>
+            <div class="news-widget__featured-content">
+                <span class="news-widget__badge">Nổi bật</span>
+                <h2>
+                    <a href="<?= $block->escapeUrl($featured['link']) ?>"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        <?= $block->escapeHtml($featured['title']) ?>
+                    </a>
+                </h2>
+                <?php if (!empty($featured['description'])) : ?>
+                    <p><?= $block->escapeHtml($featured['description']) ?></p>
+                <?php endif; ?>
+                <div class="news-widget__featured-footer">
+                    <?php if (!empty($featured['pub_date'])) : ?>
+                        <time><?= $block->escapeHtml($featured['pub_date']) ?></time>
+                    <?php endif; ?>
+                    <a href="<?= $block->escapeUrl($featured['link']) ?>"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Đọc bài viết <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+        </article>
     <?php endif; ?>
 
     <?php if (!empty($items)) : ?>
+        <div class="news-widget__section-heading">
+            <h2>Tin mới nhất</h2>
+            <span><?= count($items) ?> bài viết</span>
+        </div>
         <div class="news-widget__grid">
-            <?php foreach ($items as $item) : ?>
-                <article class="news-widget__card">
+            <?php foreach ($items as $index => $item) : ?>
+                <article
+                    class="news-widget__card"
+                    data-index="<?= $block->escapeHtmlAttr((string) $index) ?>"
+                    <?= $index >= 6 ? 'hidden' : '' ?>
+                >
                     <?php if (!empty($item['image_url'])) : ?>
-                        <a class="news-widget__image-wrap" href="<?= $block->escapeUrl($item['link']) ?>" target="_blank" rel="noopener noreferrer">
-                            <img class="news-widget__image" src="<?= $block->escapeUrl($item['image_url']) ?>" alt="<?= $block->escapeHtmlAttr($item['title']) ?>" loading="lazy" />
+                        <a class="news-widget__image-wrap"
+                           href="<?= $block->escapeUrl($item['link']) ?>"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            <img class="news-widget__image"
+                                 src="<?= $block->escapeUrl($item['image_url']) ?>"
+                                 alt="<?= $block->escapeHtmlAttr($item['title']) ?>"
+                                 loading="lazy" />
                         </a>
                     <?php endif; ?>
-
                     <div class="news-widget__content">
+                        <?php if (!empty($item['pub_date'])) : ?>
+                            <time class="news-widget__item-date">
+                                <?= $block->escapeHtml($item['pub_date']) ?>
+                            </time>
+                        <?php endif; ?>
                         <h3 class="news-widget__item-title">
-                            <a href="<?= $block->escapeUrl($item['link']) ?>" target="_blank" rel="noopener noreferrer">
+                            <a href="<?= $block->escapeUrl($item['link']) ?>"
+                               target="_blank"
+                               rel="noopener noreferrer">
                                 <?= $block->escapeHtml($item['title']) ?>
                             </a>
                         </h3>
-
-                        <?php if (!empty($item['pub_date'])) : ?>
-                            <p class="news-widget__item-date"><?= $block->escapeHtml($item['pub_date']) ?></p>
-                        <?php endif; ?>
-
                         <?php if (!empty($item['description'])) : ?>
-                            <p class="news-widget__desc"><?= $block->escapeHtml($item['description']) ?></p>
+                            <p class="news-widget__desc">
+                                <?= $block->escapeHtml($item['description']) ?>
+                            </p>
                         <?php endif; ?>
+                        <a class="news-widget__card-link"
+                           href="<?= $block->escapeUrl($item['link']) ?>"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Xem chi tiết <span aria-hidden="true">→</span>
+                        </a>
                     </div>
                 </article>
             <?php endforeach; ?>
         </div>
-    <?php else : ?>
-        <p class="news-widget__empty">Không có dữ liệu tin tức lúc này.</p>
+        <nav class="news-widget__pagination" aria-label="Phân trang tin tức">
+            <button
+                type="button"
+                class="news-widget__page-nav news-widget__page-prev"
+                aria-label="Trang trước"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+            </button>
+            <div class="news-widget__page-numbers"></div>
+            <button
+                type="button"
+                class="news-widget__page-nav news-widget__page-next"
+                aria-label="Trang sau"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6"/>
+                </svg>
+            </button>
+            <span class="news-widget__page-info"></span>
+        </nav>
+    <?php elseif (!$featured) : ?>
+        <div class="news-widget__empty">Không có dữ liệu tin tức lúc này.</div>
     <?php endif; ?>
-</div>
+</section>
+
+<script type="text/x-magento-init">
+{
+    ".news-widget:not(.news-widget--homepage)": {
+        "Tam_News/js/news-pagination": {}
+    }
+}
+</script>

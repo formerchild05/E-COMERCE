@@ -359,8 +359,10 @@ return [
         'Magento_Wishlist' => 1,
         'Magento_WishlistAnalytics' => 1,
         'Magento_WishlistGraphQl' => 1,
-        'Nam_About' => 1,
-        'Nam_ContactUs' => 1,
+        'Minh_VNPay' => 1,
+        'Minh_ZaloPay' => 1,
+        'Nam_CurrencyFormat' => 1,
+        'Nam_CustomShipping' => 1,
         'Nam_HelloWorld' => 1,
         'Nam_ProductApi' => 1,
         'Nam_Weather' => 1,
@@ -371,9 +373,6 @@ return [
         'PayPal_BraintreeGiftWrapping' => 1,
         'PayPal_BraintreeGraphQl' => 1,
         'PayPal_BraintreeReward' => 1,
-        'Swissup_Breeze' => 1,
-        'Swissup_BreezeIntegrations' => 1,
-        'Swissup_Rtl' => 1,
         'Tam_Exchange' => 1,
         'Tam_News' => 1
     ]

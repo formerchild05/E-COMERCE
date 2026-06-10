@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Locale\Format">
+        <plugin name="nam_currency_format_price_config"
+                type="Nam\CurrencyFormat\Plugin\PriceFormatPlugin"/>
+    </type>
+    <type name="Magento\Directory\Model\Currency">
+        <plugin name="nam_currency_format_currency_output"
+                type="Nam\CurrencyFormat\Plugin\CurrencyPlugin"/>
+    </type>
+</config>

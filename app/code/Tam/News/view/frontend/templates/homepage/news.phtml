@@ -1,49 +1,57 @@
 <?php
 /** @var \Tam\News\Block\News $block */
 $data = $block->getNewsData();
-$items = $block->getLatestItems(5);
-$pubDate = $data['pub_date'] ?? '';
+$items = array_slice($data['items'] ?? [], 0, 4);
 $error = $data['error'] ?? '';
 ?>
-<link rel="stylesheet" type="text/css" href="<?= $block->getViewFileUrl('Tam_News::css/style.css') ?>" />
-<div class="news-widget news-widget--homepage">
-    <div class="news-widget__header">
-        <h2 class="news-widget__title">Tin kinh doanh</h2>
-    </div>
+<link rel="stylesheet" type="text/css"
+      href="<?= $block->escapeUrl($block->getViewFileUrl('Tam_News::css/style.css')) ?>" />
+
+<aside class="news-widget news-widget--homepage" aria-labelledby="homepage-news-title">
+    <header class="news-widget__home-header">
+        <div>
+            <p class="news-widget__eyebrow">Cập nhật</p>
+            <h2 id="homepage-news-title">Tin kinh doanh</h2>
+        </div>
+        <a href="<?= $block->escapeUrl($block->getNewsPageUrl()) ?>">Xem tất cả</a>
+    </header>
 
     <?php if ($error) : ?>
-        <p class="news-widget__error"><?= $block->escapeHtml($error) ?></p>
+        <div class="news-widget__notice"><?= $block->escapeHtml($error) ?></div>
     <?php endif; ?>
 
-    <?php if (!empty($items)) : ?>
-        <div class="news-widget__grid">
-            <?php foreach ($items as $item) : ?>
-                <article class="news-widget__card">
-                    <?php if (!empty($item['image_url'])) : ?>
-                        <a class="news-widget__image-wrap" href="<?= $block->escapeUrl($item['link']) ?>" target="_blank" rel="noopener noreferrer">
-                            <img class="news-widget__image" src="<?= $block->escapeUrl($item['image_url']) ?>" alt="<?= $block->escapeHtmlAttr($item['title']) ?>" loading="lazy" />
-                        </a>
-                    <?php endif; ?>
-
-                    <div class="news-widget__content">
-                        <h3 class="news-widget__item-title">
-                            <a href="<?= $block->escapeUrl($item['link']) ?>" target="_blank" rel="noopener noreferrer">
+    <?php if ($items) : ?>
+        <div class="news-widget__home-list">
+            <?php foreach ($items as $index => $item) : ?>
+                <article class="news-widget__home-item">
+                    <a class="news-widget__home-image"
+                       href="<?= $block->escapeUrl($item['link']) ?>"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        <?php if (!empty($item['image_url'])) : ?>
+                            <img src="<?= $block->escapeUrl($item['image_url']) ?>"
+                                 alt="<?= $block->escapeHtmlAttr($item['title']) ?>"
+                                 loading="lazy" />
+                        <?php else : ?>
+                            <span><?= $index + 1 ?></span>
+                        <?php endif; ?>
+                    </a>
+                    <div>
+                        <h3>
+                            <a href="<?= $block->escapeUrl($item['link']) ?>"
+                               target="_blank"
+                               rel="noopener noreferrer">
                                 <?= $block->escapeHtml($item['title']) ?>
                             </a>
                         </h3>
-
                         <?php if (!empty($item['pub_date'])) : ?>
-                            <p class="news-widget__item-date"><?= $block->escapeHtml($item['pub_date']) ?></p>
+                            <time><?= $block->escapeHtml($item['pub_date']) ?></time>
                         <?php endif; ?>
                     </div>
                 </article>
             <?php endforeach; ?>
         </div>
-
-        <div class="news-widget__footer">
-            <a class="news-widget__more-link" href="<?= $block->escapeUrl($block->getNewsPageUrl()) ?>">Xem thêm</a>
-        </div>
     <?php else : ?>
-        <p class="news-widget__empty">Khong co du lieu tin tuc luc nay.</p>
+        <div class="news-widget__empty">Không có dữ liệu tin tức lúc này.</div>
     <?php endif; ?>
-</div>
+</aside>

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <carriers>
+            <nam_shipping>
+                <active>1</active>
+                <model>Nam\CustomShipping\Model\Carrier\CustomShipping</model>
+                <title>Phương thức vận chuyển</title>
+                <express_price>20000</express_price>
+                <urgent_price>30000</urgent_price>
+                <standard_price>10000</standard_price>
+                <sallowspecific>0</sallowspecific>
+                <sort_order>10</sort_order>
+            </nam_shipping>
+        </carriers>
+    </default>
+</config>

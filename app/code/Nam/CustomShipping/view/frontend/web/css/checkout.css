@@ -1,0 +1,7 @@
+.checkout-index-index .table-checkout-shipping-method .col-carrier {
+    display: none;
+}
+
+.checkout-index-index .table-checkout-shipping-method .col-method:last-child {
+    width: auto;
+}

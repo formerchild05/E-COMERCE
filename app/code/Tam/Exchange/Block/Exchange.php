@@ -22,4 +22,22 @@ class Exchange extends Template
     {
         return $this->exchangeService->getRates();
     }
+
+    public function formatRate(string $rate): string
+    {
+        $rate = trim($rate);
+
+        if ($rate === '' || $rate === '-') {
+            return 'Chưa có';
+        }
+
+        return preg_replace('/\.00$/', '', $rate) ?? $rate;
+    }
+
+    public function getRateValue(string $rate): float
+    {
+        $normalizedRate = str_replace(',', '', trim($rate));
+
+        return is_numeric($normalizedRate) ? (float) $normalizedRate : PHP_FLOAT_MAX;
+    }
 }

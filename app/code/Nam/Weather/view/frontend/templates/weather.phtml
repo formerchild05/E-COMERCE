@@ -1,218 +1,238 @@
-<link rel="stylesheet" type="text/css" href="<?= $block->getViewFileUrl('Nam_Weather::css/style.css') ?>" />
-<div class="current">
-    <div class="weather-widget">
-        <div class="weather-widget__message" id="weather-container">Để xem thời tiết, vui lòng cho phép trang web truy cập vị trí của bạn.</div>
+<?php
+/** @var \Nam\Weather\Block\Weather $block */
+$weatherUrl = $block->escapeUrl($block->getUrl('weather/index/getweather'));
+$assetUrl = static fn(string $path): string => $block->escapeUrl(
+    $block->getViewFileUrl('Nam_Weather::images/' . $path)
+);
+?>
+<link rel="stylesheet" type="text/css"
+      href="<?= $block->escapeUrl($block->getViewFileUrl('Nam_Weather::css/style.css')) ?>" />
+
+<section class="weather-widget" aria-labelledby="weather-title">
+    <div class="weather-widget__shell">
+        <header class="weather-widget__header">
+            <div>
+                <p class="weather-widget__eyebrow">Thời tiết tại vị trí của bạn</p>
+                <h1 class="weather-widget__title" id="weather-title">Hôm nay trời thế nào?</h1>
+                <p class="weather-widget__intro">
+                    Dữ liệu thời tiết hiện tại được cập nhật theo vị trí thiết bị.
+                </p>
+            </div>
+            <span class="weather-widget__live">
+                <span class="weather-widget__live-dot"></span>
+                Cập nhật trực tiếp
+            </span>
+        </header>
+
+        <div class="weather-widget__content" id="weather-container" aria-live="polite">
+            <div class="weather-widget__state">
+                <span class="weather-widget__loader" aria-hidden="true"></span>
+                <strong>Đang xác định vị trí...</strong>
+                <span>Vui lòng cho phép trình duyệt truy cập vị trí của bạn.</span>
+            </div>
+        </div>
     </div>
-</div>
+</section>
 
 <script>
-    const weatherIconMap = {
-        Thunderstorm: '<?= $block->getViewFileUrl('Nam_Weather::images/thunderstorm.png') ?>',
-        Drizzle: '<?= $block->getViewFileUrl('Nam_Weather::images/drizzle.png') ?>',
-        Rain: '<?= $block->getViewFileUrl('Nam_Weather::images/rain.png') ?>',
-        Snow: '<?= $block->getViewFileUrl('Nam_Weather::images/snow.png') ?>',
-        Atmosphere: '<?= $block->getViewFileUrl('Nam_Weather::images/atmosphere.png') ?>',
-        Clear: '<?= $block->getViewFileUrl('Nam_Weather::images/clear.png') ?>',
-        Clouds: '<?= $block->getViewFileUrl('Nam_Weather::images/clouds.png') ?>'
+(() => {
+    'use strict';
+
+    const container = document.getElementById('weather-container');
+    const endpoint = '<?= /* @noEscape */ $weatherUrl ?>';
+    const icons = {
+        Thunderstorm: '<?= /* @noEscape */ $assetUrl('thunderstorm.png') ?>',
+        Drizzle: '<?= /* @noEscape */ $assetUrl('drizzle.png') ?>',
+        Rain: '<?= /* @noEscape */ $assetUrl('rain.png') ?>',
+        Snow: '<?= /* @noEscape */ $assetUrl('snow.png') ?>',
+        Atmosphere: '<?= /* @noEscape */ $assetUrl('atmosphere.png') ?>',
+        Clear: '<?= /* @noEscape */ $assetUrl('clear.png') ?>',
+        Clouds: '<?= /* @noEscape */ $assetUrl('clouds.png') ?>'
+    };
+    const detailIcons = {
+        humidity: '<?= /* @noEscape */ $assetUrl('humidity.png') ?>',
+        temperature: '<?= /* @noEscape */ $assetUrl('temperature.png') ?>',
+        wind: '<?= /* @noEscape */ $assetUrl('wind.png') ?>'
+    };
+    const descriptions = {
+        'thunderstorm with light rain': 'Giông kèm mưa nhẹ',
+        'thunderstorm with rain': 'Giông kèm mưa',
+        'thunderstorm with heavy rain': 'Giông kèm mưa lớn',
+        'light thunderstorm': 'Giông nhẹ',
+        'thunderstorm': 'Giông',
+        'heavy thunderstorm': 'Giông mạnh',
+        'light intensity drizzle': 'Mưa phùn nhẹ',
+        'drizzle': 'Mưa phùn',
+        'heavy intensity drizzle': 'Mưa phùn nặng',
+        'shower rain and drizzle': 'Mưa rào kèm mưa phùn',
+        'light rain': 'Mưa nhẹ',
+        'moderate rain': 'Mưa vừa',
+        'heavy intensity rain': 'Mưa to',
+        'very heavy rain': 'Mưa rất to',
+        'extreme rain': 'Mưa cực lớn',
+        'freezing rain': 'Mưa đóng băng',
+        'shower rain': 'Mưa rào',
+        'heavy intensity shower rain': 'Mưa rào lớn',
+        'light snow': 'Tuyết nhẹ',
+        'snow': 'Tuyết',
+        'heavy snow': 'Tuyết dày',
+        'sleet': 'Mưa tuyết',
+        'mist': 'Sương nhẹ',
+        'smoke': 'Khói',
+        'haze': 'Sương mù nhẹ',
+        'fog': 'Sương mù dày',
+        'dust': 'Bụi',
+        'squalls': 'Gió giật mạnh',
+        'tornado': 'Lốc xoáy',
+        'clear sky': 'Trời quang',
+        'few clouds': 'Ít mây',
+        'scattered clouds': 'Mây rải rác',
+        'broken clouds': 'Mây nhiều',
+        'overcast clouds': 'Trời nhiều mây'
     };
 
-    const DESC_MAP = {
-    // Thunderstorm
-    "thunderstorm with light rain": "Giông kèm mưa nhẹ",
-    "thunderstorm with rain": "Giông kèm mưa",
-    "thunderstorm with heavy rain": "Giông kèm mưa lớn",
-    "light thunderstorm": "Giông nhẹ",
-    "thunderstorm": "Giông",
-    "heavy thunderstorm": "Giông mạnh",
-    "ragged thunderstorm": "Giông không ổn định",
-    "thunderstorm with light drizzle": "Giông kèm mưa phùn nhẹ",
-    "thunderstorm with drizzle": "Giông kèm mưa phùn",
-    "thunderstorm with heavy drizzle": "Giông kèm mưa phùn lớn",
+    const escapeHtml = (value) => String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
 
-    // Drizzle
-    "light intensity drizzle": "Mưa phùn nhẹ",
-    "drizzle": "Mưa phùn",
-    "heavy intensity drizzle": "Mưa phùn nặng",
-    "light intensity drizzle rain": "Mưa phùn nhẹ kèm mưa",
-    "drizzle rain": "Mưa phùn kèm mưa",
-    "heavy intensity drizzle rain": "Mưa phùn nặng kèm mưa",
-    "shower rain and drizzle": "Mưa rào kèm mưa phùn",
-    "heavy shower rain and drizzle": "Mưa rào lớn kèm mưa phùn",
-    "shower drizzle": "Mưa phùn dạng rào",
-
-    // Rain
-    "light rain": "Mưa nhẹ",
-    "moderate rain": "Mưa vừa",
-    "heavy intensity rain": "Mưa to",
-    "very heavy rain": "Mưa rất to",
-    "extreme rain": "Mưa cực lớn",
-    "freezing rain": "Mưa đóng băng",
-    "light intensity shower rain": "Mưa rào nhẹ",
-    "shower rain": "Mưa rào",
-    "heavy intensity shower rain": "Mưa rào lớn",
-    "ragged shower rain": "Mưa rào không đều",
-
-    // Snow
-    "light snow": "Tuyết nhẹ",
-    "snow": "Tuyết",
-    "heavy snow": "Tuyết dày",
-    "sleet": "Mưa tuyết",
-    "light shower sleet": "Mưa tuyết nhẹ",
-    "shower sleet": "Mưa tuyết rào",
-    "light rain and snow": "Mưa và tuyết nhẹ",
-    "rain and snow": "Mưa và tuyết",
-    "light shower snow": "Tuyết rào nhẹ",
-    "shower snow": "Tuyết rào",
-    "heavy shower snow": "Tuyết rào dày",
-
-    // Atmosphere
-    "mist": "Sương nhẹ",
-    "smoke": "Khói",
-    "haze": "Sương mù nhẹ",
-    "sand/dust whirls": "Gió xoáy bụi/cát",
-    "fog": "Sương mù dày",
-    "sand": "Cát",
-    "dust": "Bụi",
-    "volcanic ash": "Tro núi lửa",
-    "squalls": "Gió giật mạnh",
-    "tornado": "Lốc xoáy",
-
-    // Clear
-    "clear sky": "Trời quang",
-
-    // Clouds
-    "few clouds": "Ít mây",
-    "scattered clouds": "Mây rải rác",
-    "broken clouds": "Mây nhiều",
-    "overcast clouds": "Trời nhiều mây"
+    const valueOrDash = (value, suffix = '') => {
+        return Number.isFinite(Number(value)) ? `${Math.round(Number(value))}${suffix}` : '--';
     };
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            function(position) {
-                const lat = position.coords.latitude;
-                const lon = position.coords.longitude;
-                
-                fetch('<?= $block->getUrl("weather/index/getweather") ?>', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: 'lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon)
-                })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('HTTP ' + response.status + ': ' + response.statusText);
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    if (data.error) {
-                        const errorCode = data.code ? ' (Code: ' + data.code + ')' : '';
-                        document.getElementById('weather-container').innerHTML = '<p class="weather-widget__error">Error: ' + data.error + errorCode + '</p>';
-                    } else if (data.weather) {
-                        document.getElementById('weather-container').className = 'weather-widget__message weather-widget__message--result';
-                        const weather = data.weather;
-                        const weatherMain = weather.weather?.[0]?.main || '';
-                        const weatherIcon = weatherIconMap[weatherMain] || '';
-                        const humidityIcon = '<?= $block->getViewFileUrl('Nam_Weather::images/humidity.png') ?>';
-                        const tempIcon = '<?= $block->getViewFileUrl('Nam_Weather::images/temperature.png') ?>';
-                        const weatherHtml = `
-                            <div class="weather-widget__card">
-                                <div class="weather-widget__layout">
-                                    <div class="weather-widget__summary">
-                                        <p class="weather-widget__location">${weather.name || 'N/A'}, ${weather.sys?.country || 'N/A'}</p>
-                                        ${weatherIcon ? `<img class="weather-widget__icon" src="${weatherIcon}" alt="${weatherMain}" />` : ''}
-                                        <p class="weather-widget__description">${DESC_MAP[weather.weather?.[0]?.description] || 'N/A'}</p>
-                                        <p class="weather-widget__temp"><strong>${weather.main?.temp || 'N/A'}°C</strong></p>
-                                    </div>
 
-                                    <div class="weather-widget__details">
-                                        <div class="weather-widget__detail">
-                                            <img src="${humidityIcon}" alt="Humidity" />
-                                            <p>${weather.main?.humidity || 'N/A'}%</p>
-                                        </div>
+    const showError = (message) => {
+        container.innerHTML = `
+            <div class="weather-widget__state weather-widget__state--error">
+                <span class="weather-widget__error-icon" aria-hidden="true">!</span>
+                <strong>Chưa thể hiển thị thời tiết</strong>
+                <span>${escapeHtml(message)}</span>
+                <button class="weather-widget__retry" type="button" id="weather-retry">
+                    Thử lại
+                </button>
+            </div>
+        `;
+        document.getElementById('weather-retry')?.addEventListener('click', locate);
+    };
 
-                                        <div class="weather-widget__temp-range">
-                                            <p>${weather.main.temp_max || 'N/A'}°C</p>
-                                            <img src="${tempIcon}" alt="Temperature" />
-                                            <p>${weather.main.temp_min || 'N/A'}°C</p>
-                                        </div>
+    const renderWeather = (weather) => {
+        const condition = weather.weather?.[0] ?? {};
+        const icon = icons[condition.main] || icons.Atmosphere;
+        const description = descriptions[condition.description] || condition.description || 'Chưa có mô tả';
+        const location = [weather.name, weather.sys?.country].filter(Boolean).join(', ');
 
-                                        <div class="weather-widget__detail">
-                                            <img src="<?= $block->getViewFileUrl('Nam_Weather::images/wind.png') ?>" alt="Wind Speed" />
-                                            <p>${weather.wind?.speed || 'N/A'} m/s</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                        document.getElementById('weather-container').innerHTML = weatherHtml;
-                    }
-                })
-                .catch(error => {
-                    console.error('Weather fetch error:', error);
-                    const errorMsg = error.message || 'Unknown error occurred';
-                    console.error('Full error:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-                    document.getElementById('weather-container').innerHTML = '<p class="weather-widget__error">Failed to fetch weather data</p><p class="weather-widget__hint">' + errorMsg + '</p><p class="weather-widget__hint">Check browser console for more details.</p>';
-                });
+        container.innerHTML = `
+            <div class="weather-widget__result">
+                <div class="weather-widget__main">
+                    <div class="weather-widget__location-row">
+                        <span class="weather-widget__pin" aria-hidden="true"></span>
+                        <span>${escapeHtml(location || 'Vị trí hiện tại')}</span>
+                    </div>
+                    <div class="weather-widget__hero">
+                        <img class="weather-widget__condition-icon"
+                             src="${icon}"
+                             alt="${escapeHtml(condition.main || description)}" />
+                        <div>
+                            <p class="weather-widget__temperature">
+                                ${valueOrDash(weather.main?.temp, '°')}
+                            </p>
+                            <p class="weather-widget__description">${escapeHtml(description)}</p>
+                        </div>
+                    </div>
+                    <p class="weather-widget__updated">Dữ liệu mới nhất từ OpenWeather</p>
+                </div>
+
+                <div class="weather-widget__metrics">
+                    <article class="weather-widget__metric">
+                        <img src="${detailIcons.temperature}" alt="" />
+                        <div>
+                            <span>Cảm giác như</span>
+                            <strong>${valueOrDash(weather.main?.feels_like, '°C')}</strong>
+                        </div>
+                    </article>
+                    <article class="weather-widget__metric">
+                        <img src="${detailIcons.humidity}" alt="" />
+                        <div>
+                            <span>Độ ẩm</span>
+                            <strong>${valueOrDash(weather.main?.humidity, '%')}</strong>
+                        </div>
+                    </article>
+                    <article class="weather-widget__metric">
+                        <img src="${detailIcons.wind}" alt="" />
+                        <div>
+                            <span>Tốc độ gió</span>
+                            <strong>${valueOrDash(weather.wind?.speed, ' m/s')}</strong>
+                        </div>
+                    </article>
+                    <article class="weather-widget__metric">
+                        <span class="weather-widget__range-icon" aria-hidden="true">↕</span>
+                        <div>
+                            <span>Thấp / Cao</span>
+                            <strong>
+                                ${valueOrDash(weather.main?.temp_min, '°')} /
+                                ${valueOrDash(weather.main?.temp_max, '°')}
+                            </strong>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        `;
+    };
+
+    const fetchWeather = (latitude, longitude) => {
+        fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                'X-Requested-With': 'XMLHttpRequest'
             },
-            function(error) {
-                document.getElementById('weather-container').innerHTML = '<p class="weather-widget__error">Unable to retrieve your location: ' + error.message + '</p>';
-            }
-        );
-    } else {
-        document.getElementById('weather-container').innerHTML = '<p class="weather-widget__error">Geolocation is not supported by your browser.</p>';
-    }
-</script>
+            body: new URLSearchParams({lat: latitude, lon: longitude})
+        })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error(`Máy chủ trả về lỗi ${response.status}.`);
+                }
+                return response.json();
+            })
+            .then((data) => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                if (!data.weather) {
+                    throw new Error('Dữ liệu thời tiết không hợp lệ.');
+                }
+                renderWeather(data.weather);
+            })
+            .catch((error) => showError(error.message || 'Không thể kết nối dịch vụ thời tiết.'));
+    };
 
+    function locate() {
+        container.innerHTML = `
+            <div class="weather-widget__state">
+                <span class="weather-widget__loader" aria-hidden="true"></span>
+                <strong>Đang xác định vị trí...</strong>
+                <span>Quá trình này thường chỉ mất vài giây.</span>
+            </div>
+        `;
 
-<!-- 
-json return sample:
-{
-    "coord": {
-        "lon": 105.7784,
-        "lat": 21.0174
-    },
-    "weather": [
-        {
-            "id": 800,
-            "main": "Clear",
-            "description": "clear sky",
-            "icon": "01n"
+        if (!navigator.geolocation) {
+            showError('Trình duyệt của bạn không hỗ trợ định vị.');
+            return;
         }
-    ],
-    "base": "stations",
-    "main": {
-        "temp": 27.03,
-        "feels_like": 30.5,
-        "temp_min": 27.03,
-        "temp_max": 27.03,
-        "pressure": 1006,
-        "humidity": 87,
-        "sea_level": 1006,
-        "grnd_level": 1004
-    },
-    "visibility": 10000,
-    "wind": {
-        "speed": 5.62,
-        "deg": 138,
-        "gust": 11.65
-    },
-    "clouds": {
-        "all": 1
-    },
-    "dt": 1776186608,
-    "sys": {
-        "type": 1,
-        "id": 9308,
-        "country": "VN",
-        "sunrise": 1776206294,
-        "sunset": 1776251723
-    },
-    "timezone": 25200,
-    "id": 1581364,
-    "name": "Ha Dong",
-    "cod": 200
-}
--->
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => fetchWeather(position.coords.latitude, position.coords.longitude),
+            (error) => {
+                const message = error.code === error.PERMISSION_DENIED
+                    ? 'Bạn cần cho phép truy cập vị trí để xem thời tiết.'
+                    : 'Không thể xác định vị trí hiện tại của bạn.';
+                showError(message);
+            },
+            {enableHighAccuracy: false, timeout: 10000, maximumAge: 300000}
+        );
+    }
+
+    locate();
+})();
+</script>
